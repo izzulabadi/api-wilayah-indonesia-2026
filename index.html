@@ -92,6 +92,11 @@
     </select>
   </div>
 
+  <div class="form-group">
+    <label for="postalCode">Kode Pos:</label>
+    <input id="postalCode" type="text" readonly placeholder="Otomatis terisi saat Desa/Kelurahan dipilih" style="width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; color: #111827; box-sizing: border-box;" />
+  </div>
+
   <div id="result" class="result"></div>
 
   <footer>
@@ -218,6 +223,7 @@
       selects.village.clear();
       selects.village.clearOptions();
       selects.village.disable();
+      document.getElementById('postalCode').value = '';
     }
     document.getElementById('result').classList.remove('visible');
   }
@@ -245,8 +251,17 @@
   });
 
   selects.village.on('change', (id) => {
-    if (!id) return;
-    
+    const postalInput = document.getElementById('postalCode');
+    if (!id) {
+      postalInput.value = '';
+      return;
+    }
+
+    const districtId = selects.district.getValue();
+    const villageObj = (cache.villages[districtId] || []).find((v) => v.id === id);
+    const postalCode = villageObj?.postal_code || null;
+    postalInput.value = postalCode || '-';
+
     // Get text from Tom Select items
     const getLabel = (inst) => inst.getItem(inst.getValue()).textContent;
 
@@ -255,7 +270,8 @@
       regency: getLabel(selects.regency),
       district: getLabel(selects.district),
       village: getLabel(selects.village),
-      villageId: id
+      villageId: id,
+      postal_code: postalCode
     };
     
     const resEl = document.getElementById('result');
